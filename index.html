@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B0B0B" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='%23FFFBF0'%3E%3Crect width='32' height='32' rx='8' fill='%2353161D'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z'/%3E%3C/svg%3E" />
+  <meta name="description"
+    content="Walk the interactive photography gallery and preview archival prints in a room of your own." />
+  <title>Gallery — Jayathra Photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0B0B',
+            bordeaux: '#53161D',
+            burgundy: '#5B0F18',
+            ivory: '#FFFBF0',
+            cream: '#F8F1E7'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    html,
+    body {
+      background-color: #0B0B0B;
+      color: #FFFBF0;
+      color-scheme: dark;
+      margin: 0;
+    }
+
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(at 50% 48%, #53161D, #0B0B0B 66%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .page-loader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-line {
+      width: 140px;
+      height: 1px;
+      background: rgba(248, 241, 231, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loader-line::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, #FFFBF0);
+      animation: loaderTrace 0.9s cubic-bezier(0.26, 0.52, 0.41, 1) infinite;
+    }
+
+    @keyframes loaderTrace {
+      0% {
+        transform: translateX(-100%);
+      }
+
+      100% {
+        transform: translateX(250%);
+      }
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="bg-[#0B0B0B] text-[#FFFBF0] font-sans antialiased selection:bg-[#53161D] selection:text-[#FFFBF0]">
+  <!-- Initial Loader -->
+  <div id="page-loader" class="page-loader" role="status" aria-label="Loading gallery">
+    <span class="text-[#FFFBF0] text-lg" aria-hidden="true">&#10022;</span>
+    <span class="font-mono text-xs tracking-[0.28em] uppercase text-[#F8F1E7]">Jayathra Photography</span>
+    <div class="loader-line" aria-hidden="true"></div>
+    <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-[#F8F1E7]/65">Loading Gallery</span>
+  </div>
+
+  <!-- Floating Pill Header -->
+  <header class="fixed top-3 sm:top-4 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none">
+    <div class="max-w-[1320px] mx-auto pointer-events-auto relative">
+      <div
+        class="h-14 px-3 sm:px-5 rounded-full bg-[#0B0B0B]/90 backdrop-blur-xl border border-[#F8F1E7]/15 shadow-[0_12px_40px_rgba(83,22,29,0.28)] flex items-center justify-between gap-3">
+        <!-- Geometric Wordmark -->
+        <a href="#gallery" aria-label="Jayathra Photography gallery home"
+          class="flex items-center gap-2.5 pl-1 pr-2 group">
+          <svg class="w-6 h-6 text-[#F8F1E7] shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+            stroke-width="1.35">
+            <circle cx="11" cy="16" r="7.5" />
+            <path d="M18.5 8.5v15M18.5 16h5a4 4 0 0 0 0-8h-5" stroke-linecap="round" />
+          </svg>
+          <span
+            class="text-sm sm:text-base font-medium tracking-[-0.03em] text-[#FFFBF0] group-hover:text-[#F8F1E7]/80 transition-colors">
+            jayathra photography
+          </span>
+        </a>
+
+        <!-- Desktop Center Nav -->
+        <nav class="hidden md:flex items-center gap-1 text-[13px] font-medium" aria-label="Main navigation">
+          <a href="#gallery" data-nav="gallery"
+            class="nav-pill px-4 py-1.5 rounded-full text-neutral-300 hover:text-white transition-all relative">
+            Gallery
+          </a>
+          <div class="relative">
+            <button id="collections-trigger" type="button" aria-expanded="false" aria-controls="collection-menu"
+              class="nav-pill px-4 py-1.5 rounded-full text-neutral-300 hover:text-white transition-all">
+              Collections
+            </button>
+          </div>
+          <a href="#works" data-nav="works"
+            class="nav-pill px-4 py-1.5 rounded-full text-neutral-300 hover:text-white transition-all relative">
+            Works
+          </a>
+          <a href="#awards" data-nav="awards"
+            class="nav-pill px-4 py-1.5 rounded-full text-neutral-300 hover:text-white transition-all relative">
+            Awards
+          </a>
+          <a href="#about" data-nav="about"
+            class="nav-pill px-4 py-1.5 rounded-full text-neutral-300 hover:text-white transition-all relative">
+            About
+          </a>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2">
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false"
+            class="md:hidden px-3.5 py-1.5 rounded-full border border-white/15 text-xs font-medium text-neutral-200 hover:border-white/35">
+            Menu
+          </button>
+          <a href="mailto:studio@jayathraphotography.com"
+            class="px-3.5 sm:px-4 py-1.5 rounded-full border border-[#F8F1E7]/25 bg-[#53161D]/70 hover:bg-[#5B0F18] hover:border-[#FFFBF0]/50 text-xs font-medium text-[#FFFBF0] transition-colors">
+            Contact
+          </a>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobile-nav"
+        class="hidden md:hidden mt-2 p-3 rounded-2xl bg-[#0B0B0B]/95 backdrop-blur-xl border border-[#53161D]/70 shadow-2xl space-y-1">
+        <a href="#gallery" data-nav="gallery"
+          class="block px-4 py-2.5 rounded-xl text-sm text-[#F8F1E7] hover:bg-[#53161D]/50">Gallery</a>
+        <button id="mobile-collections-btn" type="button"
+          class="w-full text-left px-4 py-2.5 rounded-xl text-sm text-[#F8F1E7] hover:bg-[#53161D]/50">Collections</button>
+        <a href="#works" data-nav="works"
+          class="block px-4 py-2.5 rounded-xl text-sm text-[#F8F1E7] hover:bg-[#53161D]/50">Works</a>
+        <a href="#awards" data-nav="awards"
+          class="block px-4 py-2.5 rounded-xl text-sm text-[#F8F1E7] hover:bg-[#53161D]/50">Awards</a>
+        <a href="#about" data-nav="about"
+          class="block px-4 py-2.5 rounded-xl text-sm text-[#F8F1E7] hover:bg-[#53161D]/50">About</a>
+      </div>
+
+      <!-- Floating Collections Dropdown -->
+      <div id="collection-menu" role="group" aria-label="Gallery collections"
+        class="hidden mt-3 mx-auto max-w-[680px] p-3 rounded-2xl bg-[#0B0B0B]/95 backdrop-blur-xl border border-[#53161D]/80 shadow-[0_24px_60px_rgba(0,0,0,0.75)] grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- VIEW 1: 3D Interactive Corridor Gallery (#gallery) -->
+    <section id="gallery-view" class="relative w-full h-[100dvh] overflow-hidden select-none bg-[#0B0B0B]"
+      aria-label="Interactive 3D photography gallery">
+      <canvas id="gallery-canvas" class="block w-full h-full touch-none cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- Graceful fallback if WebGL fails -->
+      <div id="gallery-fallback" class="hidden absolute inset-0 pt-24 pb-32 px-6 flex items-center justify-center">
+        <div class="max-w-4xl w-full grid grid-cols-1 sm:grid-cols-3 gap-5 items-center">
+          <img id="fb-prev" src="" alt=""
+            class="hidden sm:block rounded-lg opacity-45 scale-90 aspect-[4/5] object-cover border border-[#F8F1E7]/10" />
+          <a id="fb-center-link" href="#work/silent-ridge"
+            class="block rounded-xl overflow-hidden border border-[#53161D] shadow-2xl">
+            <img id="fb-center" src="" alt="" class="w-full aspect-[4/5] object-cover" />
+          </a>
+          <img id="fb-next" src="" alt=""
+            class="hidden sm:block rounded-lg opacity-45 scale-90 aspect-[4/5] object-cover border border-[#F8F1E7]/10" />
+        </div>
+      </div>
+
+      <!-- Top-Right Quick Action -->
+      <a href="#works"
+        class="fixed top-20 sm:top-24 right-4 sm:right-8 z-20 px-4 py-2 rounded-lg bg-[#0B0B0B]/85 backdrop-blur-md border border-[#F8F1E7]/20 text-xs font-medium text-[#F8F1E7] hover:border-[#FFFBF0]/50 hover:bg-[#53161D]/80 transition-colors">
+        Browse list
+      </a>
+
+      <!-- Bottom HUD Controls -->
+      <div
+        class="fixed bottom-0 inset-x-0 z-20 px-4 sm:px-8 pb-5 sm:pb-7 pt-12 bg-gradient-to-t from-[#0B0B0B]/95 via-[#0B0B0B]/60 to-transparent pointer-events-none">
+        <div class="max-w-[1320px] mx-auto grid grid-cols-1 md:grid-cols-3 items-end gap-4">
+          <!-- Bottom Left: Floor & Walk Hint -->
+          <div class="hidden md:block pointer-events-auto">
+            <p id="hud-counter" class="font-mono text-xs uppercase tracking-[0.18em] text-[#F8F1E7]">FLOOR 1 · 01 / 09
+            </p>
+            <p id="hud-hint" class="text-xs text-[#F8F1E7]/65 mt-1">Scroll, drag, or use arrow keys to walk</p>
+          </div>
+
+          <!-- Bottom Center: Active Collection & Work Pill -->
+          <div class="flex flex-col items-center text-center pointer-events-auto">
+            <h1 id="hud-collection" class="text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#FFFBF0] leading-none">
+              Open Air
+            </h1>
+            <a id="hud-work-pill" href="#work/silent-ridge"
+              class="mt-3 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-lg bg-[#53161D]/90 backdrop-blur-md border border-[#F8F1E7]/25 hover:border-[#FFFBF0]/60 text-xs font-medium text-[#FFFBF0] transition-all">
+              <span id="hud-work-title">Silent Ridge at First Light</span>
+              <span class="w-1 h-1 rounded-full bg-[#F8F1E7]/50"></span>
+              <span id="hud-work-code" class="font-mono text-[#F8F1E7]/80">EV-01</span>
+              <span id="hud-work-action" class="text-[#F8F1E7]">+</span>
+            </a>
+          </div>
+
+          <!-- Bottom Right: Prev / Dots / Next -->
+          <div class="flex items-center justify-center md:justify-end gap-3 pointer-events-auto">
+            <button id="prev-work" type="button" aria-label="Previous work"
+              class="w-9 h-9 rounded-full border border-[#F8F1E7]/25 bg-[#0B0B0B]/85 hover:bg-[#53161D] hover:border-[#FFFBF0]/50 flex items-center justify-center text-sm text-[#FFFBF0] transition-colors">
+              &lsaquo;
+            </button>
+            <div id="step-dots" class="flex items-center gap-1.5"></div>
+            <button id="next-work" type="button" aria-label="Next work"
+              class="w-9 h-9 rounded-full border border-[#F8F1E7]/25 bg-[#0B0B0B]/85 hover:bg-[#53161D] hover:border-[#FFFBF0]/50 flex items-center justify-center text-sm text-[#FFFBF0] transition-colors">
+              &rsaquo;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Dynamic Content Views (#works, #work/:id, #awards, #about) -->
+    <section id="content-view" class="hidden min-h-screen"></section>
+  </main>
+
+  <!-- Full-Screen Lightbox -->
+  <div id="full-lightbox"
+    class="hidden fixed inset-0 z-50 bg-[#0B0B0B]/95 backdrop-blur-md flex-col items-center justify-center p-6">
+    <button id="close-full-lb" type="button"
+      class="fixed top-5 right-6 px-4 py-2 rounded-full border border-[#F8F1E7]/25 bg-[#53161D] text-xs font-medium text-[#FFFBF0] hover:border-[#FFFBF0]/60">
+      Close (Esc)
+    </button>
+    <img id="full-lb-img" src="" alt="" class="max-h-[84vh] max-w-[92vw] object-contain shadow-2xl border border-[#F8F1E7]/15" />
+    <p id="full-lb-caption" class="mt-4 font-mono text-xs text-[#F8F1E7]/75 tracking-wide"></p>
+  </div>
+
+  <!-- Smooth View Transition Curtain -->
+  <div id="transition-curtain" class="fixed inset-0 z-50 bg-[#0B0B0B] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
